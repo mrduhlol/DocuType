@@ -53,6 +53,7 @@
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  max-height: calc(100vh - 40px);
   max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: 14px;
@@ -403,6 +404,7 @@
   }
 
   .dt-bar {
+    max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
   }
 }
