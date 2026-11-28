@@ -161,8 +161,10 @@ h1 {
 .popup-example {
   width: min(100%, 23rem);
   border: 1px solid var(--line);
-  background: var(--paper);
-  font: .78rem/1.45 var(--mono);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f7f5f0;
+  font: .82rem/1.45 system-ui, sans-serif;
 }
 
 .example-header,
@@ -180,15 +182,17 @@ h1 {
 .example-header strong { font-size: 1rem; }
 .example-status {
   margin-inline-start: auto;
-  padding: .2rem .4rem;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  padding: .2rem .45rem;
+  border: 1px solid #c6d8ca;
+  border-radius: 999px;
+  background: #e7f0e9;
+  color: #285c46;
   white-space: nowrap;
 }
 
 .example-body { display: grid; gap: .65rem; }
 .example-editor,
-.example-settings { border: 1px solid var(--line); background: var(--paper); }
+.example-settings { border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
 .example-tabs { display: flex; flex-wrap: wrap; gap: .8rem; padding: .65rem; border-bottom: 1px solid var(--line); }
 .example-tabs strong { text-decoration: underline; text-underline-offset: .25em; }
 .example-label,
@@ -202,7 +206,7 @@ h1 {
   font: 1rem/1.5 var(--mono);
 }
 
-.example-action { padding: .7rem; border: 1px solid var(--ink); font-weight: 700; }
+.example-action { padding: .7rem; border-radius: 7px; background: var(--ink); color: var(--paper); font-weight: 700; }
 
 .guide {
   padding-block: clamp(2.5rem, 6vw, 5.5rem);
@@ -249,6 +253,7 @@ h3 { font-size: 1.22rem; line-height: 1.25; }
 code, pre { font-family: var(--mono); overflow-wrap: anywhere; }
 .folder { padding: .875rem 1rem; border: 1px solid var(--line); background: var(--paper); }
 .folder pre { margin: .5rem 0 0; white-space: pre-wrap; }
+.capture a { display: block; }
 .capture img { width: 100%; border: 1px solid var(--line); }
 .capture figcaption { margin-top: .5rem; }
 figcaption, .footer { font: .875rem/1.5 var(--mono); }
@@ -264,4 +269,5 @@ figcaption, .footer { font: .875rem/1.5 var(--mono); }
   .masthead nav { width: 100%; }
   .steps { gap: 1rem; }
   .steps > li { gap: .6rem; }
+  .steps figure { grid-column: 1 / -1; }
 }
