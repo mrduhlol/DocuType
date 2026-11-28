@@ -366,6 +366,26 @@
               }
             });
 
+            await test("counts Unicode characters and rejects oversized passages before injection", () => {
+              const count = document.getElementById("charCount");
+              try {
+                const emoji = String.fromCodePoint(0x1f642).repeat(10000);
+                assert(passage().maxLength >= emoji.length, "The entry limit must accommodate supplementary characters");
+                setPassage(emoji);
+                assertEqual(count.textContent, "10,000 / 10,000");
+                assertEqual(passage().getAttribute("aria-invalid"), "false");
+
+                setPassage("a".repeat(10001));
+                assertEqual(count.textContent, "10,001 / 10,000 ? over limit");
+                assertEqual(passage().getAttribute("aria-invalid"), "true");
+                submit();
+                assert(formError().textContent.includes("longer than 10,000 characters"));
+                assertEqual(mock.calls.messages.length, 0, "An oversized passage must not reach Docs");
+              } finally {
+                setPassage("");
+              }
+            });
+
             await test("treats whitespace-only text as empty", async () => {
               setPassage("   \n\t  ");
               assert(startButton().disabled, "Whitespace-only text must not enable Start");
