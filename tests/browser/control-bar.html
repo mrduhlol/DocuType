@@ -231,7 +231,7 @@
             const child = frame.contentWindow;
             const bar = new child.DocuType.ControlBar({ total: 999999, wpm: 45 });
             const { count, panel, pause, speed, stop } = barParts(bar);
-            for (const width of [285, 310, 390, 520, 521]) {
+            for (const width of [296, 310, 331, 390, 520, 521]) {
               frame.style.width = `${width}px`;
               for (const state of ["running", "paused", "complete"]) {
                 bar.setState(state);
@@ -239,6 +239,7 @@
                 const speedBox = speed.getBoundingClientRect();
                 const pauseBox = pause.getBoundingClientRect();
                 const stopBox = stop.getBoundingClientRect();
+                assert(speedBox.width >= 74, "The pace label needs room beside the dropdown arrow");
                 assertEqual(speedBox.height, pauseBox.height);
                 assertEqual(speedBox.top, pauseBox.top);
                 assertEqual(pauseBox.top, stopBox.top);
@@ -248,8 +249,10 @@
               }
             }
 
-            frame.style.width = "240px";
-            assert(speed.getBoundingClientRect().bottom < pause.getBoundingClientRect().top);
+            for (const width of [240, 285, 295]) {
+              frame.style.width = `${width}px`;
+              assert(speed.getBoundingClientRect().bottom < pause.getBoundingClientRect().top);
+            }
             bar.destroy();
           } finally {
             frame.remove();
