@@ -317,9 +317,11 @@
               assert(startButton().disabled, "Start must stay disabled until a PDF is selected");
               assertEqual(document.getElementById("formError").textContent, "Choose one PDF file.");
 
-              fileInput.files = transfer.files;
+              const replacement = new DataTransfer();
+              replacement.items.add(new File(["sample"], "replacement.pdf", { type: "application/pdf" }));
+              fileInput.files = replacement.files;
               fileInput.dispatchEvent(new Event("change", { bubbles: true }));
-              assertEqual(fileName.textContent, "chosen.pdf");
+              assertEqual(fileName.textContent, "replacement.pdf");
               assert(!startButton().disabled, "Selecting a valid replacement should re-enable Start");
               assert(document.getElementById("formError").hidden, "A valid replacement should clear the error");
               passageMode.click();
