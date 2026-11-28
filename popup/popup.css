@@ -11,8 +11,8 @@
   --action: #131313;
   --action-hover: #373530;
   --action-text: #f7f5f0;
-  --success: #272722;
-  --success-bg: #eeeae2;
+  --success: #285c46;
+  --success-bg: #e7f0e9;
   --error: #9a2926;
   --gutter: 18px;
   --radius: 12px;
@@ -34,8 +34,8 @@
     --action: #f7f5f0;
     --action-hover: #e2ded5;
     --action-text: #131313;
-    --success: #e5dfd3;
-    --success-bg: #302e29;
+    --success: #b0dfc4;
+    --success-bg: #24362d;
     --error: #ffaaa4;
   }
 }
@@ -45,7 +45,8 @@
 }
 
 body {
-  width: min(440px, 100vw);
+  width: 440px;
+  max-width: 100%;
   margin: 0;
   background: var(--bg);
   color: var(--text);
