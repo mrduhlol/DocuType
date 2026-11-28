@@ -248,6 +248,7 @@
 }
 
 .dt-speed-select {
+  min-width: 74px;
   min-height: 34px;
   max-width: 100%;
   padding: 0 5px;
@@ -415,7 +416,11 @@
   }
 }
 
-@media (max-width: 270px) {
+@media (max-width: 295px) {
+  .dt-speed-label {
+    display: inline;
+  }
+
   .dt-bottom {
     grid-template-columns: minmax(0, 1fr);
   }
