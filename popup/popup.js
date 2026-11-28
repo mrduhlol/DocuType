@@ -420,7 +420,9 @@
     elements.pdfName.textContent = state.pdfFile?.name ?? "";
     elements.pdfChooseLabel.textContent = state.pdfFile ? "Replace PDF" : "Choose PDF";
     switchMode("upload");
+    updateStartState();
     if (error) showError(error);
+    else clearError();
   }
 
   function bindEvents() {
