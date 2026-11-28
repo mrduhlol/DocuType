@@ -136,6 +136,12 @@
         wpm,
         initialDelayMs: INITIAL_DELAY_MS,
         onReveal({ char, index, total }) {
+          if (editor.isConnected === false) {
+            engine.stop();
+            bar.setError("The Google Docs editor is no longer available. Reload your document and try again.");
+            return;
+          }
+
           const unit = pdf?.units[index - 1];
           const result =
             char === shared.BACKSPACE_MARKER
