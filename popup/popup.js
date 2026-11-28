@@ -199,8 +199,13 @@
   }
 
   function updateCharCount() {
-    const count = shared.countCharacters(elements.passage.value);
-    elements.charCount.textContent = `${count.toLocaleString("en-US")} / 10,000`;
+    const text = shared.normalizePassage(elements.passage.value);
+    const count = shared.countCharacters(text);
+    const limit = shared.MAX_TEXT_LENGTH;
+    const overLimit = count > limit;
+    elements.passage.setAttribute("aria-invalid", String(overLimit));
+    const displayCount = `${count.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`;
+    elements.charCount.textContent = overLimit ? `${displayCount} ? over limit` : displayCount;
   }
 
   function updateStartState() {
@@ -336,6 +341,11 @@
     }
     if (!file && !text) {
       showError(CONTENT_ERROR_COPY.EMPTY_TEXT);
+      elements.passage.focus();
+      return;
+    }
+    if (!file && shared.countCharacters(text) > shared.MAX_TEXT_LENGTH) {
+      showError(CONTENT_ERROR_COPY.TEXT_TOO_LONG);
       elements.passage.focus();
       return;
     }
