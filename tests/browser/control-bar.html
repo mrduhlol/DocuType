@@ -217,6 +217,65 @@
           }
         });
 
+        addTest("keeps controls aligned in compact Docs viewports", async () => {
+          const frame = document.createElement("iframe");
+          frame.srcdoc = [
+            '<script src="/content/control-bar-styles.js"><' + '/script>',
+            '<script src="/content/control-bar.js"><' + '/script>',
+          ].join("");
+          const loaded = new Promise((resolve) => frame.addEventListener("load", resolve, { once: true }));
+          document.body.append(frame);
+
+          try {
+            await loaded;
+            const child = frame.contentWindow;
+            const bar = new child.DocuType.ControlBar({ total: 999999, wpm: 45 });
+            const { count, panel, pause, speed, stop } = barParts(bar);
+            for (const width of [285, 310, 390, 520, 521]) {
+              frame.style.width = `${width}px`;
+              for (const state of ["running", "paused", "complete"]) {
+                bar.setState(state);
+                const box = panel.getBoundingClientRect();
+                const speedBox = speed.getBoundingClientRect();
+                const pauseBox = pause.getBoundingClientRect();
+                const stopBox = stop.getBoundingClientRect();
+                assertEqual(speedBox.height, pauseBox.height);
+                assertEqual(speedBox.top, pauseBox.top);
+                assertEqual(pauseBox.top, stopBox.top);
+                assert(speedBox.right < pauseBox.left && pauseBox.right < stopBox.left);
+                assert(count.getBoundingClientRect().bottom < speedBox.top);
+                assert(box.width <= 344 && stopBox.right < box.right);
+              }
+            }
+
+            frame.style.width = "240px";
+            assert(speed.getBoundingClientRect().bottom < pause.getBoundingClientRect().top);
+            bar.destroy();
+          } finally {
+            frame.remove();
+          }
+        });
+
+        addTest("moves widget focus to Close when typing completes", () => {
+          const { bar, calls } = createBar();
+          try {
+            const parts = barParts(bar);
+            bar.setState("running");
+            parts.pause.focus();
+            assertEqual(parts.shadow.activeElement, parts.pause);
+
+            bar.setState("complete");
+            assertEqual(parts.stop.textContent.trim(), "Close");
+            assertEqual(parts.stop.getAttribute("aria-label"), "Close DocuType controls");
+            assertEqual(parts.shadow.activeElement, parts.stop);
+            parts.stop.click();
+            assertEqual(calls.stop, 1);
+          } finally {
+            bar.destroy();
+            resetPage();
+          }
+        });
+
         addTest("follows the page theme", () => {
           document.body.style.backgroundColor = "#141414";
           const dark = createBar();
