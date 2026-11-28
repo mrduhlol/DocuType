@@ -165,7 +165,10 @@
         },
       });
 
-      session = { destroy: destroySession };
+      session = {
+        destroy: destroySession,
+        isActive: () => engine.state === "running" || engine.state === "paused",
+      };
 
       if (!engine.start()) {
         destroySession();
@@ -222,6 +225,10 @@
     const prepare = namespace.pdfPageSetup?.prepare;
     if (pdfRows && typeof prepare !== "function") {
       return { ok: false, code: "PDF_LAYOUT_UNAVAILABLE" };
+    }
+
+    if (pdfRows && activeSession?.isActive()) {
+      return { ok: false, code: "SESSION_ACTIVE" };
     }
 
     if (activeSession) {
