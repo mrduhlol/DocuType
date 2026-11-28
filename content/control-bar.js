@@ -28,6 +28,10 @@
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
         <path d="m3.8 8.3 2.6 2.6 5.8-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>`,
+    close: `
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+        <path d="m4.5 4.5 7 7m0-7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+      </svg>`,
     stop: `
       <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
         <rect x="4.4" y="4.4" width="7.2" height="7.2" rx="1.2" fill="currentColor"/>
@@ -152,6 +156,13 @@
       const finished =
         complete || nextState === "stopped" || nextState === "error";
 
+      const focusedControl = this._shadow.activeElement;
+      this._stopLabel.textContent = finished ? "Close" : "Stop";
+      this._stopIcon.innerHTML = finished ? ICONS.close : ICONS.stop;
+      this._stopButton.setAttribute("aria-label", finished ? "Close DocuType controls" : "Stop typing");
+      if (finished && (focusedControl === this._pauseButton || focusedControl === this._speedSelect)) {
+        this._stopButton.focus();
+      }
       this._pauseButton.disabled = finished;
       this._speedSelect.disabled = finished;
       this._pauseLabel.textContent = complete ? "Complete" : paused ? "Resume" : "Pause";
@@ -315,8 +326,8 @@
                 data-action="stop"
                 aria-label="Stop typing"
               >
-                ${ICONS.stop}
-                <span>Stop</span>
+                <span data-role="stop-icon" aria-hidden="true">${ICONS.stop}</span>
+                <span data-role="stop-label">Stop</span>
               </button>
             </div>
           </div>
@@ -338,6 +349,8 @@
       this._pauseIcon = shadow.querySelector('[data-role="pause-icon"]');
       this._pauseLabel = shadow.querySelector('[data-role="pause-label"]');
       this._stopButton = shadow.querySelector('[data-action="stop"]');
+      this._stopLabel = shadow.querySelector('[data-role="stop-label"]');
+      this._stopIcon = shadow.querySelector('[data-role="stop-icon"]');
       this._error = shadow.querySelector('[data-role="error"]');
 
       (document.body || document.documentElement).appendChild(host);
