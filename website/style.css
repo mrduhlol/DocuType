@@ -159,11 +159,15 @@ h1 {
 }
 
 .popup-example {
+  --paper: #fffdfa;
+  --ink: #131313;
+  --line: #d4cfc5;
   width: min(100%, 23rem);
   border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
   background: #f7f5f0;
+  color: var(--ink);
   font: .82rem/1.45 system-ui, sans-serif;
 }
 
@@ -258,7 +262,6 @@ code, pre { font-family: var(--mono); overflow-wrap: anywhere; }
 .capture figcaption { margin-top: .5rem; }
 figcaption, .footer { font: .875rem/1.5 var(--mono); }
 ::selection { background: var(--ink); color: var(--paper); }
-::highlight(docutype-untyped) { color: transparent; }
 
 @media (max-width: 48rem) {
   .hero, .guide-layout { grid-template-columns: 1fr; }
