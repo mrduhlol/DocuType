@@ -407,22 +407,20 @@
 
   function selectPdf(files) {
     if (!files?.length || state.inFlight) return;
-    switchMode("upload");
-    clearError();
     const file = files[0];
+    let error = "";
     if (files.length !== 1 || !(/\.pdf$/i.test(file.name) || file.type === "application/pdf")) {
-      showError("Choose one PDF file.");
-      return;
+      error = "Choose one PDF file.";
+    } else if (file.size > 25 * 1024 * 1024) {
+      error = "Choose a PDF smaller than 25 MB.";
     }
-    if (file.size > 25 * 1024 * 1024) {
-      showError("Choose a PDF smaller than 25 MB.");
-      return;
-    }
-    state.pdfFile = file;
-    elements.pdfName.hidden = false;
-    elements.pdfName.textContent = file.name;
-    elements.pdfChooseLabel.textContent = "Replace PDF";
-    updateStartState();
+
+    state.pdfFile = error ? null : file;
+    elements.pdfName.hidden = Boolean(error);
+    elements.pdfName.textContent = state.pdfFile?.name ?? "";
+    elements.pdfChooseLabel.textContent = state.pdfFile ? "Replace PDF" : "Choose PDF";
+    switchMode("upload");
+    if (error) showError(error);
   }
 
   function bindEvents() {
