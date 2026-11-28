@@ -441,10 +441,33 @@ body {
   animation: spin 800ms linear infinite;
 }
 
-:where(button, summary, a):focus-visible,
+:where(button, summary, a):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .speed-option:has(input:focus-visible) {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@supports not selector(:has(*)) {
+  .speed-option,
+  .style-options .speed-option {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .speed-input {
+    position: static;
+    flex: none;
+    width: auto;
+    height: auto;
+    margin: 0;
+    opacity: 1;
+    accent-color: var(--accent);
+  }
 }
 
 .app-footer {
@@ -532,7 +555,6 @@ body {
   :root {
     --gutter: 14px;
   }
-
 }
 
 @media (prefers-reduced-motion: reduce) {
