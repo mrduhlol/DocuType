@@ -407,7 +407,13 @@
   }
 }
 
-@media (max-width: 295px) {
+@media (max-width: 330px) {
+  .dt-speed-label {
+    display: none;
+  }
+}
+
+@media (max-width: 270px) {
   .dt-bottom {
     grid-template-columns: minmax(0, 1fr);
   }
