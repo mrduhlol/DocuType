@@ -47,6 +47,7 @@
       "Google Docs rejected the text. Make sure the document is editable and try again.",
     TYPE_FAILED: "DocuType couldn't type into this document. Reload the page and try again.",
     START_FAILED: "DocuType couldn't start typing. Reload the document and try again.",
+    SESSION_ACTIVE: "Finish or stop the current typing session before starting a PDF.",
     PDF_LAYOUT_FAILED:
       "DocuType couldn't set up the page. Open a blank Google Doc in Pages mode, then try again.",
     PDF_LAYOUT_UNAVAILABLE:
