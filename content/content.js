@@ -142,6 +142,7 @@
             return;
           }
 
+          const focusedControl = bar.element?.shadowRoot?.activeElement;
           const unit = pdf?.units[index - 1];
           const result =
             char === shared.BACKSPACE_MARKER
@@ -149,6 +150,9 @@
               : unit
                 ? docsInput.insertPdfCharacter(editor, char, unit.run, unit.paragraph)
                 : docsInput.insertUnit(editor, char);
+          if (focusedControl && bar.element.shadowRoot.activeElement !== focusedControl) {
+            focusedControl.focus({ preventScroll: true });
+          }
           if (!result.ok) {
             engine.stop();
             bar.setError(result.message);
