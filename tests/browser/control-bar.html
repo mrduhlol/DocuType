@@ -239,7 +239,7 @@
                 const speedBox = speed.getBoundingClientRect();
                 const pauseBox = pause.getBoundingClientRect();
                 const stopBox = stop.getBoundingClientRect();
-                assert(speedBox.width >= 74, "The pace label needs room beside the dropdown arrow");
+                assert(speed.offsetWidth >= 74, "The pace label needs room beside the dropdown arrow");
                 assertEqual(speedBox.height, pauseBox.height);
                 assertEqual(speedBox.top, pauseBox.top);
                 assertEqual(pauseBox.top, stopBox.top);
@@ -253,6 +253,15 @@
               frame.style.width = `${width}px`;
               assert(speed.getBoundingClientRect().bottom < pause.getBoundingClientRect().top);
             }
+            frame.style.width = "296px";
+            frame.style.height = "105px";
+            bar.setError("The editor is no longer available. Reload the document and try again.");
+            assert(panel.scrollHeight > panel.clientHeight, "The short viewport should require scrolling");
+            assertEqual(panel.scrollWidth, panel.clientWidth);
+            assert(speed.offsetWidth >= 74);
+            const close = stop.getBoundingClientRect();
+            const pace = speed.getBoundingClientRect();
+            assert(pace.right <= close.left || pace.bottom <= close.top);
             bar.destroy();
           } finally {
             frame.remove();
