@@ -30,7 +30,7 @@
 }
 
 .dt-bar {
-  --dt-surface: rgba(251, 248, 242, 0.92);
+  --dt-surface: #fbf8f2;
   --dt-text: #1a1b1e;
   --dt-muted: #746f66;
   --dt-faint: #9b958b;
@@ -70,7 +70,7 @@
 }
 
 .dt-bar[data-theme="dark"] {
-  --dt-surface: rgba(28, 30, 34, 0.92);
+  --dt-surface: #1c1e22;
   --dt-text: #f3ede3;
   --dt-muted: #a7a197;
   --dt-faint: #7f7a72;
