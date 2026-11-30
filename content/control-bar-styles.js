@@ -239,7 +239,7 @@
 
 .dt-speed-control {
   display: inline-flex;
-  flex: 1 0 74px;
+  flex: 1 0 max-content;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 6px;
