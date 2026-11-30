@@ -352,8 +352,11 @@
             });
             assertEqual(result.response.ok, true);
 
+            const { pause, shadow } = barParts();
+            pause.focus();
             await waitFor(() => docs.getText().length >= 1, "Typing should begin");
-            barParts().pause.click();
+            assertEqual(shadow.activeElement, pause, "Typing should preserve focus on Pause");
+            pause.click();
             const pausedText = docs.getText();
             await sleep(700);
             assertEqual(docs.getText(), pausedText, "Pause must stop insertion");
