@@ -218,8 +218,8 @@
 }
 
 .dt-bottom {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
 }
@@ -229,7 +229,7 @@
 }
 
 .dt-count {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   color: var(--dt-muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -239,7 +239,7 @@
 
 .dt-speed-control {
   display: inline-flex;
-  flex: none;
+  flex: 1 0 74px;
   align-items: center;
   flex-wrap: wrap;
   gap: 4px 6px;
@@ -421,11 +421,8 @@
     display: inline;
   }
 
-  .dt-bottom {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .dt-controls {
+    flex-basis: 100%;
     flex-wrap: wrap;
   }
 }
