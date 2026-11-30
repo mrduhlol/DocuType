@@ -231,6 +231,7 @@
             const child = frame.contentWindow;
             const bar = new child.DocuType.ControlBar({ total: 999999, wpm: 45 });
             const { count, panel, pause, speed, stop } = barParts(bar);
+            panel.getAnimations().forEach((animation) => animation.finish());
             for (const width of [296, 310, 331, 390, 520, 521]) {
               frame.style.width = `${width}px`;
               for (const state of ["running", "paused", "complete"]) {
