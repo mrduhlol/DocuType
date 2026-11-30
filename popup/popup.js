@@ -47,6 +47,7 @@
       "Google Docs rejected the text. Make sure the document is editable and try again.",
     TYPE_FAILED: "DocuType couldn't type into this document. Reload the page and try again.",
     START_FAILED: "DocuType couldn't start typing. Reload the document and try again.",
+    SESSION_ACTIVE: "Finish or stop the current typing session before starting a PDF.",
     PDF_LAYOUT_FAILED:
       "DocuType couldn't set up the page. Open a blank Google Doc in Pages mode, then try again.",
     PDF_LAYOUT_UNAVAILABLE:
@@ -198,8 +199,13 @@
   }
 
   function updateCharCount() {
-    const count = shared.countCharacters(elements.passage.value);
-    elements.charCount.textContent = `${count.toLocaleString("en-US")} / 10,000`;
+    const text = shared.normalizePassage(elements.passage.value);
+    const count = shared.countCharacters(text);
+    const limit = shared.MAX_TEXT_LENGTH;
+    const overLimit = count > limit;
+    elements.passage.setAttribute("aria-invalid", String(overLimit));
+    const displayCount = `${count.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")}`;
+    elements.charCount.textContent = overLimit ? `${displayCount} ? over limit` : displayCount;
   }
 
   function updateStartState() {
@@ -338,6 +344,11 @@
       elements.passage.focus();
       return;
     }
+    if (!file && shared.countCharacters(text) > shared.MAX_TEXT_LENGTH) {
+      showError(CONTENT_ERROR_COPY.TEXT_TOO_LONG);
+      elements.passage.focus();
+      return;
+    }
 
     const wpm = getSelectedWpm();
     const humanizeLevel = getSelectedStyle();
@@ -407,22 +418,22 @@
 
   function selectPdf(files) {
     if (!files?.length || state.inFlight) return;
-    switchMode("upload");
-    clearError();
     const file = files[0];
+    let error = "";
     if (files.length !== 1 || !(/\.pdf$/i.test(file.name) || file.type === "application/pdf")) {
-      showError("Choose one PDF file.");
-      return;
+      error = "Choose one PDF file.";
+    } else if (file.size > 25 * 1024 * 1024) {
+      error = "Choose a PDF smaller than 25 MB.";
     }
-    if (file.size > 25 * 1024 * 1024) {
-      showError("Choose a PDF smaller than 25 MB.");
-      return;
-    }
-    state.pdfFile = file;
-    elements.pdfName.hidden = false;
-    elements.pdfName.textContent = file.name;
-    elements.pdfChooseLabel.textContent = "Replace PDF";
+
+    state.pdfFile = error ? null : file;
+    elements.pdfName.hidden = Boolean(error);
+    elements.pdfName.textContent = state.pdfFile?.name ?? "";
+    elements.pdfChooseLabel.textContent = state.pdfFile ? "Replace PDF" : "Choose PDF";
+    switchMode("upload");
     updateStartState();
+    if (error) showError(error);
+    else clearError();
   }
 
   function bindEvents() {

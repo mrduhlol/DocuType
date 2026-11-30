@@ -136,6 +136,13 @@
         wpm,
         initialDelayMs: INITIAL_DELAY_MS,
         onReveal({ char, index, total }) {
+          if (editor.isConnected === false || editor.ownerDocument?.defaultView === null) {
+            engine.stop();
+            bar.setError("The Google Docs editor is no longer available. Reload your document and try again.");
+            return;
+          }
+
+          const focusedControl = bar.element?.shadowRoot?.activeElement;
           const unit = pdf?.units[index - 1];
           const result =
             char === shared.BACKSPACE_MARKER
@@ -143,6 +150,9 @@
               : unit
                 ? docsInput.insertPdfCharacter(editor, char, unit.run, unit.paragraph)
                 : docsInput.insertUnit(editor, char);
+          if (focusedControl && bar.element.shadowRoot.activeElement !== focusedControl) {
+            focusedControl.focus({ preventScroll: true });
+          }
           if (!result.ok) {
             engine.stop();
             bar.setError(result.message);
@@ -159,7 +169,10 @@
         },
       });
 
-      session = { destroy: destroySession };
+      session = {
+        destroy: destroySession,
+        isActive: () => engine.state === "running" || engine.state === "paused",
+      };
 
       if (!engine.start()) {
         destroySession();
@@ -216,6 +229,10 @@
     const prepare = namespace.pdfPageSetup?.prepare;
     if (pdfRows && typeof prepare !== "function") {
       return { ok: false, code: "PDF_LAYOUT_UNAVAILABLE" };
+    }
+
+    if (pdfRows && activeSession?.isActive()) {
+      return { ok: false, code: "SESSION_ACTIVE" };
     }
 
     if (activeSession) {

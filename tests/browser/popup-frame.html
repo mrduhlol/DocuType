@@ -258,8 +258,8 @@
               const hint = document.getElementById("speedHint").textContent;
               const footer = document.querySelector(".app-footer").textContent;
 
-              assert(tagline.includes("Types passages into Google Docs"), `Unexpected tagline: ${tagline}`);
-              assertEqual(label, "Passage");
+              assert(tagline.includes("Typing for Google Docs"), `Unexpected tagline: ${tagline}`);
+              assertEqual(label, "Text to type");
               assert(hint.includes("How fast DocuType types"), `Unexpected speed hint: ${hint}`);
               assertEqual(startLabel().textContent.trim(), "Start typing");
               assert(footer.includes("inserts the passage"), `Unexpected footer: ${footer}`);
@@ -308,6 +308,22 @@
               assertEqual(fileName.textContent, "dropped.pdf");
               assertEqual(document.querySelector('input[name="style"]:checked').value, "2");
               assertEqual(mock.calls.messages.length, 0, "Dropping a PDF must not start typing");
+
+              const invalid = new DataTransfer();
+              invalid.items.add(new File(["sample"], "notes.txt", { type: "text/plain" }));
+              fileInput.files = invalid.files;
+              fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+              assert(fileName.hidden, "Rejecting a replacement must clear the previous PDF");
+              assert(startButton().disabled, "Start must stay disabled until a PDF is selected");
+              assertEqual(document.getElementById("formError").textContent, "Choose one PDF file.");
+
+              const replacement = new DataTransfer();
+              replacement.items.add(new File(["sample"], "replacement.pdf", { type: "application/pdf" }));
+              fileInput.files = replacement.files;
+              fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+              assertEqual(fileName.textContent, "replacement.pdf");
+              assert(!startButton().disabled, "Selecting a valid replacement should re-enable Start");
+              assert(document.getElementById("formError").hidden, "A valid replacement should clear the error");
               passageMode.click();
             });
 
@@ -315,8 +331,29 @@
               const image = document.querySelector("img.brand-mark");
               assert(image && image.src.endsWith("/icons/icon128.png"), "The popup must use the installed icon");
               await waitFor(() => image.complete && image.naturalWidth === 128, "the approved icon to load");
-              assertEqual(document.getElementById("styleLabel").textContent.trim(), "Writing style (Errors)");
+              assertEqual(document.getElementById("styleLabel").textContent.trim(), "Typing errors");
               assertEqual(document.getElementById("documentStatus").textContent, "Document ready");
+            });
+
+            await test("keeps the settings summary within a narrow popup", () => {
+              const frame = window.frameElement;
+              const settings = document.querySelector(".settings");
+              const originalStyle = frame.style.cssText;
+              const wasOpen = settings.open;
+              try {
+                frame.style.width = "280px";
+                frame.style.height = "400px";
+                settings.open = true;
+                const summary = settings.querySelector("summary").getBoundingClientRect();
+                const value = settings.querySelector(".settings-value").getBoundingClientRect();
+                const chevron = settings.querySelector(".settings-chevron").getBoundingClientRect();
+                assert(document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+                assert(value.right < chevron.left, "The settings value must leave room for its chevron");
+                assert(chevron.top >= summary.top && chevron.bottom <= summary.bottom);
+              } finally {
+                frame.style.cssText = originalStyle;
+                settings.open = wasOpen;
+              }
             });
 
             await test("explains the chosen error level without changing the passage", async () => {
@@ -326,6 +363,26 @@
                 radio.click();
                 assert(document.getElementById("styleHint").textContent.includes(expected), "The hint must explain the selected level");
                 assertEqual(passage().value, "Keep this passage intact.");
+              }
+            });
+
+            await test("counts Unicode characters and rejects oversized passages before injection", () => {
+              const count = document.getElementById("charCount");
+              try {
+                const emoji = String.fromCodePoint(0x1f642).repeat(10000);
+                assert(passage().maxLength >= emoji.length, "The entry limit must accommodate supplementary characters");
+                setPassage(emoji);
+                assertEqual(count.textContent, "10,000 / 10,000");
+                assertEqual(passage().getAttribute("aria-invalid"), "false");
+
+                setPassage("a".repeat(10001));
+                assertEqual(count.textContent, "10,001 / 10,000 ? over limit");
+                assertEqual(passage().getAttribute("aria-invalid"), "true");
+                submit();
+                assert(formError().textContent.includes("longer than 10,000 characters"));
+                assertEqual(mock.calls.messages.length, 0, "An oversized passage must not reach Docs");
+              } finally {
+                setPassage("");
               }
             });
 

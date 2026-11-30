@@ -171,7 +171,7 @@ function runChrome(chrome, args) {
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill("SIGKILL");
-    }, 45000);
+    }, 90000);
 
     child.stdout.on("data", (chunk) => {
       if (stdout.length < 20 * 1024 * 1024) {

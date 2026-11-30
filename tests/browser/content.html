@@ -352,8 +352,11 @@
             });
             assertEqual(result.response.ok, true);
 
+            const { pause, shadow } = barParts();
+            pause.focus();
             await waitFor(() => docs.getText().length >= 1, "Typing should begin");
-            barParts().pause.click();
+            assertEqual(shadow.activeElement, pause, "Typing should preserve focus on Pause");
+            pause.click();
             const pausedText = docs.getText();
             await sleep(700);
             assertEqual(docs.getText(), pausedText, "Pause must stop insertion");
@@ -459,6 +462,30 @@
             assertEqual(result.response.code, "EDITOR_NOT_FOUND");
             assertEqual(barHost(), null, "No bar may mount without an editor");
           });
+
+          for (const target of ["editor", "frame"]) {
+            addTest(`a removed ${target} stops typing before reporting progress`, async () => {
+              const docs = createMockDocs();
+              try {
+                const result = dispatch({
+                  type: shared.START_SESSION_MESSAGE,
+                  text: "This editor will disappear.",
+                  wpm: 45,
+                });
+                assertEqual(result.response.ok, true);
+                docs[target].remove();
+
+                await waitFor(() => barParts()?.panel.dataset.state === "error", "a missing editor error");
+                const parts = barParts();
+                assert(parts.error.textContent.includes("no longer available"));
+                assertEqual(parts.count.textContent, "0 / 27 characters");
+                assertEqual(docs.getText(), "");
+              } finally {
+                stopSession();
+                docs.frame.remove();
+              }
+            });
+          }
 
           addTest("a rejected paste shows an error and stops", async () => {
             const docs = ensureMock({ acceptPaste: false });
