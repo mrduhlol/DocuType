@@ -136,7 +136,7 @@
         wpm,
         initialDelayMs: INITIAL_DELAY_MS,
         onReveal({ char, index, total }) {
-          if (editor.isConnected === false) {
+          if (editor.isConnected === false || editor.ownerDocument?.defaultView === null) {
             engine.stop();
             bar.setError("The Google Docs editor is no longer available. Reload your document and try again.");
             return;
