@@ -201,8 +201,8 @@ body {
 }
 
 .passage-panel:focus-within {
-  border-color: var(--accent);
-  outline: 1px solid var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
   outline-offset: -2px;
 }
 
