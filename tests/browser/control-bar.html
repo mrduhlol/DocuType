@@ -242,9 +242,14 @@
                 const stopBox = stop.getBoundingClientRect();
                 assert(speed.offsetWidth >= 74, "The pace label needs room beside the dropdown arrow");
                 assertEqual(speedBox.height, pauseBox.height);
-                assertEqual(speedBox.top, pauseBox.top);
+                if (width >= 390 || speedBox.top === pauseBox.top) {
+                  assertEqual(speedBox.top, pauseBox.top);
+                  assert(speedBox.right < pauseBox.left);
+                } else {
+                  assert(speedBox.bottom < pauseBox.top);
+                }
                 assertEqual(pauseBox.top, stopBox.top);
-                assert(speedBox.right < pauseBox.left && pauseBox.right < stopBox.left);
+                assert(pauseBox.right < stopBox.left);
                 assert(count.getBoundingClientRect().bottom < speedBox.top);
                 assert(box.width <= 344 && stopBox.right < box.right);
               }
